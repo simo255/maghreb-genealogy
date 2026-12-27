@@ -849,6 +849,75 @@ html[dir="rtl"] #tree-search {
   opacity: 0.25;
 }
 
+.edge-popover {
+  position: fixed;
+  z-index: 60;
+  width: min(360px, calc(100vw - 24px));
+  max-height: min(440px, calc(100vh - 28px));
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1.5px solid var(--line-strong);
+  border-radius: 14px;
+  padding: 14px 16px;
+  box-shadow: var(--shadow-lg);
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+.edge-popover.open {
+  display: flex;
+  animation: pop-in 150ms ease-out both;
+}
+
+@keyframes pop-in {
+  from { opacity: 0; translate: 0 4px; scale: 0.97; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
+}
+
+.edge-pop-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.edge-pop-title {
+  font-family: Georgia, "Palatino Linotype", serif;
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--ink);
+  margin: 0;
+  line-height: 1.25;
+}
+
+.edge-pop-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+
+.edge-pop-open {
+  align-self: flex-start;
+  margin-top: 2px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 5px 11px;
+  min-block-size: auto;
+  border-radius: 999px;
+  background: var(--header);
+  color: #fff;
+  border-color: var(--header);
+}
+
+.edge-pop-open:hover {
+  background: var(--header-deep);
+  border-color: var(--header-deep);
+}
+
 .marriage-pill {
   position: absolute;
   transform: translate(-50%, -50%);
@@ -1618,6 +1687,7 @@ summary {
     <pre id="notes" class="raw collapsed" dir="ltr"></pre>
   </details>
 </main>
+<div id="edge-popover" class="edge-popover" role="dialog" aria-label="Relationship evidence preview"></div>
 <script>
 const s=/*CASE*/, el=id=>document.getElementById(id), people=s.people, links=Object.entries(s.links);
 const STATUS_COLOR={accepted:'#126654',review:'#1b6585','single-source':'#9b5c14',unverified:'#96431d',disputed:'#a21c28'};
@@ -1648,6 +1718,8 @@ const I18N={
   noEventsHint:'No events recorded through this year.',
   tabQuestions:'Questions',tabSearches:'Searches',tabFindings:'Findings',tabWarnings:'Warnings',tabRaw:'Raw JSON',
   emptyTab:'No items recorded in this category.',
+  noEvidenceHint:'No evidence attached to this link yet.',
+  openInspector:'Open in inspector →',
   showJson:'▸ Show raw JSON',hideJson:'▾ Hide raw JSON',
   navTree:'Family tree',navLineage:'Lineage',navInspector:'Inspector',navMap:'Map',navTimeline:'Timeline',navNotes:'Notes',
   notes:(q,f,w)=>'Research questions ('+q+'), findings ('+f+') & warnings ('+w+')',
@@ -1679,6 +1751,8 @@ const I18N={
   noEventsHint:'Aucun événement enregistré jusqu’à cette année.',
   tabQuestions:'Questions',tabSearches:'Recherches',tabFindings:'Constats',tabWarnings:'Alertes',tabRaw:'JSON brut',
   emptyTab:'Aucun élément enregistré dans cette catégorie.',
+  noEvidenceHint:'Aucune preuve rattachée à ce lien pour le moment.',
+  openInspector:'Ouvrir dans l’inspecteur →',
   showJson:'▸ Données brutes (JSON)',hideJson:'▾ Masquer le JSON',
   navTree:'Arbre',navLineage:'Lignée',navInspector:'Inspecteur',navMap:'Carte',navTimeline:'Chronologie',navNotes:'Notes',
   notes:(q,f,w)=>'Questions de recherche ('+q+'), constats ('+f+') et alertes ('+w+')',
@@ -1710,6 +1784,8 @@ const I18N={
   noEventsHint:'لا توجد أحداث مسجلة حتى هذه السنة.',
   tabQuestions:'الأسئلة',tabSearches:'عمليات البحث',tabFindings:'النتائج',tabWarnings:'التنبيهات',tabRaw:'JSON خام',
   emptyTab:'لا توجد عناصر مسجلة في هذه الفئة.',
+  noEvidenceHint:'لا توجد أدلة مرفقة بهذا الرابط بعد.',
+  openInspector:'فتح في الفاحص ←',
   showJson:'◂ البيانات الخام (JSON)',hideJson:'▾ إخفاء البيانات الخام',
   navTree:'الشجرة',navLineage:'النسب',navInspector:'الفاحص',navMap:'الخريطة',navTimeline:'التسلسل الزمني',navNotes:'الملاحظات',
   notes:(q,f,w)=>'أسئلة البحث ('+q+')، النتائج ('+f+') والتنبيهات ('+w+')',
@@ -1776,8 +1852,8 @@ function buildGraph(){
   if(pars.length>=2){
    const fa=pars.find(p=>p.role==='father');
    const mo=pars.find(p=>p.role==='mother');
-   const pairIds=fa&&mo?[fa.id,mo.id]:[pars[0].id,pars[1].id];
-   if(pairIds[0]!==pairIds[1]){
+   const pairIds=fa&&mo?[fa.id,mo.id]:(pars[0].role!==pars[1].role||pars[0].role==='parent'?[pars[0].id,pars[1].id]:null);
+   if(pairIds&&pairIds[0]!==pairIds[1]){
     const [a,b]=pairIds;
     if(!spouses[a].includes(b))spouses[a].push(b);
     if(!spouses[b].includes(a))spouses[b].push(a);
@@ -1927,6 +2003,75 @@ function inspectLink(key,l){
  })
 }
 
+let popHideTimer=null;
+function hideEdgePopover(){
+ const pop=el('edge-popover');
+ if(pop){pop.className='edge-popover'}
+}
+function scheduleHideEdgePopover(){
+ if(typeof setTimeout==='undefined')return;
+ if(popHideTimer)clearTimeout(popHideTimer);
+ popHideTimer=setTimeout(hideEdgePopover,160);
+}
+function cancelHideEdgePopover(){
+ if(popHideTimer&&typeof clearTimeout!=='undefined'){clearTimeout(popHideTimer);popHideTimer=null}
+}
+function positionEdgePopover(pop,anchor){
+ if(!pop||!pop.style||!anchor||typeof anchor.getBoundingClientRect!=='function')return;
+ if(typeof window==='undefined')return;
+ const rect=anchor.getBoundingClientRect();
+ const vw=window.innerWidth||1200,vh=window.innerHeight||800;
+ const pw=pop.offsetWidth||350,ph=pop.offsetHeight||220;
+ let left=rect.left+rect.width/2-pw/2;
+ left=Math.max(12,Math.min(vw-pw-12,left));
+ let top=rect.bottom+10;
+ if(top+ph>vh-12&&rect.top-ph-10>12)top=rect.top-ph-10;
+ else top=Math.max(12,Math.min(vh-ph-12,top));
+ pop.style.left=Math.round(left)+'px';
+ pop.style.top=Math.round(top)+'px';
+}
+function showEdgePopover(anchor,key,l){
+ const pop=el('edge-popover');
+ if(!pop||typeof pop.replaceChildren!=='function'||typeof document.createElement!=='function')return;
+ cancelHideEdgePopover();
+ const tr=L();
+ pop.replaceChildren();
+ pop.dir=tr.dir;
+ const head=make(pop,'div','');head.className='edge-pop-head';
+ const title='\u2068'+people[l.child].name+'\u2069 '+(tr.dir==='rtl'?'←':'→')+' \u2068'+people[l.parent].name+'\u2069';
+ const h=make(head,'h3',title);h.className='edge-pop-title';h.dir=tr.dir;
+ const meta=make(pop,'div','');meta.className='edge-pop-meta';
+ make(meta,'span',tRole(l.role)).className='meta-pill';
+ if(l.basis)make(meta,'span',l.basis).className='meta-pill';
+ const evCount=Array.isArray(l.evidence)?l.evidence.length:0;
+ const rich={
+  ...l,
+  reviews:(s.reviews||[]).filter(r=>r.link===key),
+  challenges:(s.findings||[]).filter(x=>x.link===key)
+ };
+ const body=summarize(rich,null,null);
+ if(!evCount){
+  const empty=make(body,'div',tr.noEvidenceHint);empty.className='empty-state';
+ }
+ pop.append(body);
+ const openBtn=make(pop,'button',tr.openInspector,()=>{
+  hideEdgePopover();
+  inspectLink(key,l);
+  const det=el('detail');
+  if(det&&typeof det.scrollIntoView==='function')det.scrollIntoView({behavior:'smooth',block:'nearest'});
+ });
+ openBtn.className='edge-pop-open';
+ setAttr(openBtn,'type','button');
+ pop.className='edge-popover open';
+ positionEdgePopover(pop,anchor);
+}
+function bindEdgePreview(btn,key,l){
+ on(btn,'mouseenter',()=>showEdgePopover(btn,key,l));
+ on(btn,'mouseleave',scheduleHideEdgePopover);
+ on(btn,'focus',()=>showEdgePopover(btn,key,l));
+ on(btn,'blur',scheduleHideEdgePopover);
+}
+
 function selectPerson(id){
  if(!people[id])return;
  el('focus').value=id;
@@ -1945,7 +2090,9 @@ function draw(){
   for(const [key,l] of links.filter(([key,l])=>l.child===id)){
    const row=make(list,'li','');
    const cWord=l.chains===1?tr.chain:tr.chains;
-   make(row,'button',tRole(l.role)+' · '+tStatus(l.status)+' · '+l.chains+' '+cWord,()=>inspectLink(key,l)).className='edge '+l.status;
+   const ebtn=make(row,'button',tRole(l.role)+' · '+tStatus(l.status)+' · '+l.chains+' '+cWord,()=>inspectLink(key,l));
+   ebtn.className='edge '+l.status;
+   bindEdgePreview(ebtn,key,l);
    make(row,'br','');branch(l.parent,row,level+1)
   }
  }
@@ -2265,6 +2412,7 @@ function drawAtlas(){
     pill.className='edge-pill '+par.status+(isHit?'':' dimmed');
     pill.style.left=px+'px';
     pill.style.top=py+'px';
+    bindEdgePreview(pill,par.key,par.link);
    });
   }
 
@@ -2450,6 +2598,17 @@ on(el('search-clear'),'click',()=>{
  const srch=el('tree-search');if(srch){srch.value='';if(srch.focus)srch.focus()}
  drawAtlas();
 });
+// Edge popover stay-open & dismiss handlers
+on(el('edge-popover'),'mouseenter',cancelHideEdgePopover);
+on(el('edge-popover'),'mouseleave',scheduleHideEdgePopover);
+on(el('viewport'),'scroll',hideEdgePopover);
+if(typeof window!=='undefined'){
+ on(window,'scroll',hideEdgePopover);
+ on(window,'keydown',e=>{
+  if(e.key==='Escape')hideEdgePopover();
+ });
+}
+
 if(typeof window!=='undefined'){
  on(window,'keydown',e=>{
   const tag=e.target&&e.target.tagName?e.target.tagName.toLowerCase():'';
