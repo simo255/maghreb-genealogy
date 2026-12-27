@@ -1,0 +1,14 @@
+[project]
+name = "maghreb-genealogy"
+version = "1.0.0"
+description = "Local-first, evidence-based genealogy research CLI and interactive family atlas"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+ocr = ["tesserocr", "pillow", "pypdfium2"]
+dev = ["python-gedcom", "tiktoken"]
+
+[project.scripts]
+maghreb-gen = "gen:cli"

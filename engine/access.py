@@ -28,28 +28,28 @@ def fetch(url, timeout, data=None, headers=None):
         return raw
 
 
-def archive(provider, query, timeout):
-    if provider == "ia":
-        url = "https://archive.org/advancedsearch.php?" + urllib.parse.urlencode(
-            {
-                "q": '"' + query + '" AND mediatype:texts',
-                "fl[]": ["identifier", "title"],
-                "rows": 5,
-                "output": "json",
-            },
-            doseq=True,
+def _search_ia(query, timeout):
+    url = "https://archive.org/advancedsearch.php?" + urllib.parse.urlencode(
+        {
+            "q": '"' + query + '" AND mediatype:texts',
+            "fl[]": ["identifier", "title"],
+            "rows": 5,
+            "output": "json",
+        },
+        doseq=True,
+    )
+    obj = json.loads(fetch(url, timeout))
+    return [
+        dict(
+            title=x.get("title", "Untitled"),
+            url="https://archive.org/details/"
+            + urllib.parse.quote(x["identifier"], safe=""),
         )
-        obj = json.loads(fetch(url, timeout))
-        return [
-            dict(
-                title=x.get("title", "Untitled"),
-                url="https://archive.org/details/"
-                + urllib.parse.quote(x["identifier"], safe=""),
-            )
-            for x in obj["response"]["docs"]
-        ]
-    if provider != "gallica":
-        raise ValueError("Unknown archive")
+        for x in obj["response"]["docs"]
+    ]
+
+
+def _search_gallica(query, timeout):
     url = (
         "https://openapi.bnf.fr/recherche/sru/gallica/1.0.0/sru?"
         + urllib.parse.urlencode(
@@ -80,6 +80,38 @@ def archive(provider, query, timeout):
     if int(total) and not leads:
         raise ValueError("No readable SRU records")
     return leads
+
+
+# Open-source extension point: add new read-only archive adapters here.
+PROVIDERS = {
+    "ia": _search_ia,
+    "gallica": _search_gallica,
+}
+
+
+def archive(provider, query, timeout):
+    handler = PROVIDERS.get(provider)
+    if handler is None:
+        raise ValueError("Unknown archive: " + str(provider))
+    return handler(query, timeout)
+
+
+def doctor():
+    import shutil
+    import sys
+
+    tools = {}
+    for name in ("tesseract", "pdftotext", "pdftoppm", "node"):
+        tools[name] = bool(shutil.which(name))
+    tessdata = os.getenv("GEN_TESSDATA", "")
+    return dict(
+        python=sys.version.split()[0],
+        python_ok=sys.version_info >= (3, 11),
+        tools=tools,
+        gen_tessdata_set=bool(tessdata),
+        gen_tessdata_exists=bool(tessdata and Path(tessdata).is_dir()),
+        providers=sorted(PROVIDERS),
+    )
 
 
 def gramps():

@@ -207,14 +207,21 @@ def scan(task, s, deadline):
             ]
         elif provider == "local":
             hits = []
-            for line_no, line in enumerate(
-                s["documents"][task["document"]]["text"].splitlines(), 1
-            ):
+            lines = s["documents"][task["document"]]["text"].splitlines()
+            for line_no, line in enumerate(lines, 1):
                 if time.monotonic() >= deadline:
                     return None
-                clean = " " + norm(line) + " "
-                if any(" " + q + " " in clean for q in task["query"]):
-                    hits.append(dict(line=line_no, quote=line[:1500]))
+                clean = " " + re.sub(r"[^\w\u0600-\u06FF\u0590-\u05FF]+", " ", norm(line)).strip() + " "
+                if any(
+                    " " + re.sub(r"[^\w\u0600-\u06FF\u0590-\u05FF]+", " ", q).strip() + " " in clean
+                    for q in task["query"]
+                    if q.strip()
+                ):
+                    ctx = "\n".join(lines[max(0, line_no - 2) : min(len(lines), line_no + 1)])
+                    hit = dict(line=line_no, quote=line[:1500])
+                    if ctx != line:
+                        hit["context"] = ctx[:1800]
+                    hits.append(hit)
                     if len(hits) >= 20:
                         break
         else:
@@ -298,6 +305,7 @@ def run(
     tokens=0,
     cost=0,
     local_ai=False,
+    dry_run=False,
 ):
     if (
         min(iterations, seconds, depth, tokens, cost) < 0
@@ -305,10 +313,35 @@ def run(
         or not math.isfinite(seconds + cost)
     ):
         raise ValueError("Invalid limits")
-    if not set(archives) <= {"ia", "gallica"} or not set(consent) <= s["people"].keys():
+    if not set(archives) <= set(access.PROVIDERS) or not set(consent) <= s["people"].keys():
         raise ValueError("Unknown provider or public search profile")
     deadline = time.monotonic() + seconds
     assess(s)
+    if dry_run:
+        tasks = search_tasks(
+            s, dict(archives=archives, consent=consent), depth, iterations
+        )[:iterations]
+        by_provider = {}
+        for t in tasks:
+            by_provider[t["provider"]] = by_provider.get(t["provider"], 0) + 1
+        public_count = sum(by_provider.get(p, 0) for p in archives)
+        return dict(
+            dry_run=True,
+            planned=len(tasks),
+            by_provider=by_provider,
+            estimated_public_seconds=public_count * 7,
+            tasks=[
+                dict(
+                    person=t["person"],
+                    provider=t["provider"],
+                    document=t["document"],
+                    query=t["query"],
+                    score=t["score"],
+                    generation=t["generation"],
+                )
+                for t in tasks
+            ],
+        )
     count = used = 0
     reason = "iteration limit"
     with ThreadPoolExecutor(max_workers=parallel) as pool:

@@ -13,6 +13,67 @@ def read(path):
     return json.loads(Path(path).read_text("utf-8-sig"))
 
 
+def _template(kind):
+    if kind == "batch":
+        return {
+            "people": [
+                {
+                    "id": "P1",
+                    "name": "Example Person",
+                    "aliases": [],
+                    "birth": "ABT 1930",
+                    "place": "City",
+                    "story": "",
+                    "events": [{"kind": "birth", "date": "ABT 1930", "place": "City"}],
+                }
+            ],
+            "links": [
+                {
+                    "child": "P1",
+                    "parent": "F1",
+                    "role": "father",
+                    "kind": "unknown",
+                    "basis": "oral",
+                }
+            ],
+            "evidence": [
+                {
+                    "link": "P1>F1",
+                    "source": "Repository, collection, call number",
+                    "locator": "p. 1",
+                    "quote": "Exact verbatim quote",
+                    "origin": "original-declaration-id",
+                    "kind": "register",
+                    "position": "supports",
+                }
+            ],
+            "questions": ["Which original record names both parents?"],
+        }
+    if kind == "register":
+        return [
+            {
+                "child": "P1",
+                "parent": "F1",
+                "role": "father",
+                "name": "Parent Name",
+                "birth": "ABT 1900",
+                "place": "City",
+                "source": "Register title",
+                "locator": "p. 1",
+                "origin": "entry-id",
+                "quote": "Child, son/daughter of Parent Name",
+            }
+        ]
+    return {
+        "reviewer": "Full name",
+        "scope": "Exact sources, repositories and date ranges searched",
+        "correlation": "How independent records agree on identity and lineage",
+        "independence": "Why the evidence chains do not copy one another",
+        "countercase": "Namesakes and competing hypotheses tested",
+        "conclusion": "Reasoned conclusion and remaining gaps",
+    }
+
+
 def parser():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument(
@@ -36,13 +97,18 @@ def parser():
     review.add_argument("report")
     subs.add_parser("brief").add_argument("id", nargs="?")
     subs.add_parser("focus").add_argument("id")
-    subs.add_parser("retry").add_argument("archive", choices=["ia", "gallica", "AI"])
+    subs.add_parser("doctor")
+    tmpl = subs.add_parser("template")
+    tmpl.add_argument("kind", choices=["batch", "register", "review"], default="batch", nargs="?")
+    subs.add_parser("retry").add_argument("archive", choices=[*sorted(access.PROVIDERS), "AI"])
     subs.add_parser("status")
     subs.add_parser("gramps-preview")
     subs.add_parser("export").add_argument("--include-unverified", action="store_true")
     subs.add_parser("hijri").add_argument("ymd", nargs=3, type=int)
     subs.add_parser("gregorian").add_argument("ymd", nargs=3, type=int)
-    subs.add_parser("name").add_argument("text")
+    nm = subs.add_parser("name")
+    nm.add_argument("text")
+    nm.add_argument("--region", default="ma")
     run = subs.add_parser("run")
     for key, default in [
         ("iterations", 12),
@@ -54,7 +120,8 @@ def parser():
     ]:
         run.add_argument("--" + key, type=type(default), default=default)
     run.add_argument("--local-ai", action="store_true")
-    run.add_argument("--archives", choices=["ia", "gallica"], nargs="+", default=[])
+    run.add_argument("--dry-run", action="store_true")
+    run.add_argument("--archives", choices=sorted(access.PROVIDERS), nargs="+", default=[])
     run.add_argument(
         "--consent",
         nargs="+",
@@ -66,6 +133,10 @@ def parser():
 
 def main(a):
     cmd = a.action
+    if cmd == "doctor":
+        return access.doctor()
+    if cmd == "template":
+        return _template(a.kind)
     if cmd == "hijri":
         return {"civil_window": language.hijri(*a.ymd)}
     if cmd == "gregorian":
@@ -73,7 +144,8 @@ def main(a):
     if cmd == "name":
         return dict(
             original=a.text,
-            variants=language.variants(a.text, language.region("ma")),
+            region=a.region,
+            variants=language.variants(a.text, language.region(a.region)),
             markers=language.structure(a.text),
             possible_nasab=language.nasab(a.text),
         )
@@ -162,7 +234,7 @@ def main(a):
         )
 
 
-if __name__ == "__main__":
+def cli():
     if os.name == "posix":
         os.umask(0o077)
     sys.stdout.reconfigure(encoding="utf-8")
@@ -170,3 +242,7 @@ if __name__ == "__main__":
         print(json.dumps(main(parser().parse_args()), ensure_ascii=False, indent=2))
     except (ValueError, KeyError, OSError, RuntimeError) as exc:
         sys.exit("Could not finish: " + str(exc))
+
+
+if __name__ == "__main__":
+    cli()

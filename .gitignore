@@ -6,6 +6,7 @@
 !/PROGRESS.md
 !/README.md
 !/gen.py
+!/pyproject.toml
 !/engine/
 !/engine/*.py
 !/engine/*.html
