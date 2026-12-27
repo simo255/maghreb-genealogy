@@ -1,5 +1,7 @@
 # Research framework progress
 
+- Added an offline PDF association graph with source grouping, Arabic name-chain hints, place routing, quoted page offsets and annotations. See [network analysis](docs/Network.md) for the scoring limits and test procedure.
+
 - Cloned all five shallow snapshots under ignored .audit. Reviewed licensing, instruction conflicts, architecture and key source paths. Selected Autoresearch's offline readers and checks, copied with MIT notice.
 - Design decision: one local SQLite writer, bounded read-only workers, no silent external disclosure or automatic acceptance. Separate explicit attestation from mechanically checked evidence.
 - Additional audit of three proposed repositories, including both Maghreb skills. GAMT and AIU routes checked. Eight upstream snapshots in total. See [audit](docs/Audit.md).

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<title>Réseau documentaire</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1300px;padding:3vw;background:#f4f2eb;color:#193532;font:16px/1.5 system-ui}h1,h2{font-family:Georgia,serif;font-weight:500;line-height:1.15}h1{font-size:clamp(2rem,5vw,3.8rem);margin:.35em 0}h2{font-size:1.6em}small,summary{color:#6d5130}header{border-bottom:1px solid #b5bcb3}nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:20px 0}select,input,button{font:inherit;color:inherit;background:white;border:1px solid #c2c9be;padding:9px;border-radius:6px;max-width:100%}button,summary,select{cursor:pointer}button:hover,button[aria-pressed=true]{background:#1a534d;color:white}main{display:grid;grid-template-columns:minmax(310px,42%) 1fr;gap:24px}section,article{min-width:0;overflow-wrap:anywhere}article,aside{background:white;padding:16px;margin-bottom:12px;border-radius:8px}article p{white-space:pre-wrap}a{color:#0a665b}svg{width:100%;font:14px system-ui}g{cursor:pointer}g:hover text,g:focus text{font-weight:bold}#pairs button{display:block;width:100%;text-align:left;margin:4px 0}#pairs{max-height:420px;overflow:auto}details{margin:14px 0}code{font-size:12px;overflow-wrap:anywhere}mark{background:#fae1a7}label{display:inline-flex;gap:6px;align-items:center}#stats{font-weight:600} @media(max-width:760px){main{display:block}#pairs{max-height:195px}}
+</style>
+<header><small>DOSSIER PRIVÉ　 /　 INDEX LOCAL</small>
+<h1>Réseau documentaire</h1><p id="stats"></p>
+<p>Les traits relient des mots proches dans le texte. Ils ne prouvent aucune parenté. Vérifier les colonnes, les homonymes et les reprises de presse sur les originaux.</p></header>
+<nav><select id="focus" aria-label="Nom ou lieu"></select><button id="reset">Toutes les mentions</button>
+<input id="filter" type="search" placeholder="Rechercher dans les extraits" aria-label="Rechercher">
+<label><input id="all" type="checkbox">Inclure les autres années et les documents sans date</label></nav>
+<nav><label><input id="profiles" type="checkbox">Noms et alias de l’arbre</label>
+<label><input id="notes" type="checkbox">Extraits annotés</label>
+<label><input id="chains" type="checkbox">Filiations possibles dans le texte</label>
+<label><input id="streets" type="checkbox">Masquer les adresses probables</label></nav>
+<main><section><aside><small>VOISINAGE TEXTUEL · 12 PREMIERS</small>
+<svg id="graph" aria-label="Réseau des termes voisins"></svg>
+<details><summary>Comment lire le classement</summary>
+Le chiffre indique le nombre de groupes de sources. Le classement privilégie leur répétition, puis la variété des catégories et les indices de rôle. Les mots de rôle peuvent concerner une autre personne. Les doublons et adresses probables restent consultables dans les mentions. Les noms proposés automatiquement sont à contrôler.</details>
+<div id="pairs"></div></aside><details><summary>Graphies recherchées</summary><div id="aliases"></div></details>
+<details><summary>Inventaire et pages peu lisibles</summary><div id="sources"></div></details></section>
+<section><h2 id="title"></h2><div id="results"></div></section></main>
+<script>
+const data=/*DATA*/;
+const el=id=>document.getElementById(id), focusBox=el('focus'), files=new Map(data.sources.map(d=>[d.key,d]));
+const add=(box,tag,t)=>{const n=document.createElement(tag);n.textContent=t;box.append(n);return n};
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u064b-\u065fـ]/g,'').replace(/ى/g,'ي').replace(/\s+/g,' ');
+el('stats').textContent=[data.sources.length+' PDF',data.sources.reduce((s,d)=>s+d.pages,0)+' pages',data.hits.length+' mentions',data.period.join(' – ')+' pour le graphe'].join('　·　');
+for(const [label,count] of Object.entries(data.counts).sort((a,b)=>b[1]-a[1])){
+ add(focusBox,'option',label+' ('+count+')').value=label;
+}
+for(const d of data.sources)add(el('sources'),'p',d.name+' · '+d.pages+' p. · '+(d.year||'sans date')+' · '+d.method+(d.sparse.length?' · moins de 60 caractères p. '+d.sparse.join(', '):''));
+let selected=null;
+function draw(){
+ const f=focusBox.value, box=el('pairs'), svg=el('graph');
+ el('aliases').textContent=(data.variants[f]||[]).join(' • ');
+ const edges=(el('all').checked?data.all_edges:data.edges).filter(e=>e.a===f||e.b===f);
+ box.replaceChildren();svg.replaceChildren();
+ const count=Math.max(1,Math.min(12,edges.length)), height=count*33+24;
+ svg.setAttribute('viewBox','0 0 420 '+height);
+ function shape(parent,type,attrs,t=''){
+  const n=document.createElementNS('http://www.w3.org/2000/svg',type);
+  for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);
+  n.textContent=t;parent.append(n);return n;
+ }
+ shape(svg,'text',{x:2,y:height/2-12,fill:'#164c43'},f.slice(0,16));
+ edges.forEach((e,i)=>{
+  const name=e.a===f?e.b:e.a, label=name+' · '+e.origins;
+  const choose=()=>{selected=selected===e?null:e;draw()};
+  const button=add(box,'button',label+'　'+(e.kind==='candidate'?'? ':'')+'('+e.score+' pts)');
+  button.setAttribute('aria-pressed',String(selected===e));button.onclick=choose;
+  if(i>=12)return;
+  const y=23+i*33, color=selected===e?'#b05b22':'#156054';
+  shape(svg,'line',{x1:108,y1:height/2,x2:186,y2:y,stroke:color,'stroke-width':Math.min(6,e.origins),opacity:0.55});
+  const g=shape(svg,'g',{tabindex:0,role:'button','aria-label':label});
+  shape(g,'circle',{cx:186,cy:y,r:5,fill:color});
+  shape(g,'text',{x:199,y:y+5,fill:color},name.slice(0,24)+' · '+e.origins);
+  g.onclick=choose;g.onkeydown=ev=>{if(ev.key==='Enter')choose()};
+ });
+ render();
+}
+function render(){
+ const f=focusBox.value,q=norm(el('filter').value),box=el('results');
+ box.replaceChildren();
+ const list=(selected?selected.hits.map(i=>data.hits[i]):data.hits.filter(h=>h.label===f))
+ .filter(h=>(h.in_scope||el('all').checked)&&(!el('profiles').checked||h.profiles.length)
+ &&(!el('notes').checked||h.observation)
+ &&(!el('chains').checked||h.chain.length)&&(!el('streets').checked||!h.address)
+ &&norm(h.quote+' '+files.get(h.source).name).includes(q));
+ el('title').textContent=(selected?selected.a+' × '+selected.b:f)+' · '+list.length+' extraits';
+ for(const h of list){
+  const d=files.get(h.source),card=add(box,'article','');
+  const cite=add(card,d.uri?'a':'strong',d.name+' · PDF '+h.page);
+  if(d.uri){cite.href=d.uri+'#page='+h.page;cite.target='_blank';cite.rel='noopener'}
+  const flags=[d.year||'sans date',h.literal,h.generated?'variante générée':'',h.address?'adresse possible':'',(el('all').checked?h.repeated_all:h.duplicate)?'page répétée':'',...h.roles].filter(Boolean);
+  add(card,'div',flags.join(' · '));
+  if(h.observation){
+   const o=h.observation;
+   add(card,'strong',({candidate:'Piste',opposes:'Objection',context:'Contexte'})[o.position]+' · '+o.reading);
+   add(card,'div',o.limit);
+  }
+  const p=add(card,'p','');p.dir='auto';
+  const i=h.quote_offset;p.append(h.quote.slice(0,i));add(p,'mark',h.literal);p.append(h.quote.slice(i+h.literal.length));
+  if(h.profiles.length)add(card,'div','Homonymie à contrôler · '+h.profiles.map(k=>k+' '+data.profile_names[k]).join(' / '));
+  if(h.chain.length)add(card,'small','Lecture possible · '+h.chain.map(x=>x.marker+' '+x.phrase).join(' / '));
+  const detail=add(card,'details','');add(detail,'summary','Référence et contexte');
+  add(detail,'p',d.method+' · '+d.category+' · groupe '+d.origin+' · position '+h.offset);
+  add(detail,'code','SHA-256 '+d.key);
+  for(const n of h.neighbors)add(detail,'div',n.literal+' → '+n.label+(n.route?' · '+n.route:'')+(n.generated?' (?)':''));
+  if(h.route.length)add(detail,'p',String(h.route));
+ }
+}
+focusBox.onchange=()=>{selected=null;draw()};
+el('filter').oninput=render;
+el('all').onchange=()=>{selected=null;draw()};
+for(const id of ['profiles','chains','streets','notes'])el(id).onchange=render;
+el('reset').onclick=()=>{selected=null;el('filter').value='';for(const id of ['profiles','chains','streets','notes'])el(id).checked=false;el('all').checked=true;draw()};
+draw();
+</script></html>

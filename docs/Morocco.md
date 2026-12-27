@@ -1,6 +1,6 @@
 # Researching Moroccan ancestry
 
-Use the [directory of 27 resources](Sources.md) to check links, languages, access conditions and coverage. Adapt the search terms below to the wording of the record.
+Use the [directory of 33 resources](Sources.md) to check links, languages, access conditions and coverage. Adapt the search terms below to the wording of the record.
 
 ## Choose a starting point
 

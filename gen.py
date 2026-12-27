@@ -102,6 +102,10 @@ def parser():
     tmpl.add_argument("kind", choices=["batch", "register", "review"], default="batch", nargs="?")
     subs.add_parser("retry").add_argument("archive", choices=[*sorted(access.PROVIDERS), "AI"])
     subs.add_parser("status")
+    fan = subs.add_parser("network", help="Offline PDF evidence and association index")
+    fan.add_argument("--rules", type=Path, help="Private JSON aliases and source metadata")
+    fan.add_argument("--from-year", type=int, default=1)
+    fan.add_argument("--to-year", type=int, default=9999)
     subs.add_parser("gramps-preview")
     subs.add_parser("export").add_argument("--include-unverified", action="store_true")
     subs.add_parser("hijri").add_argument("ymd", nargs=3, type=int)
@@ -153,6 +157,10 @@ def main(a):
         return access.gramps()
     folder = a.case.expanduser().resolve()
     with case.transaction(folder, cmd) as s:
+        if cmd == "network":
+            from engine.network import export_network
+            return export_network(s, folder, read(a.rules) if a.rules else {},
+                                  a.from_year, a.to_year)
         if cmd == "init":
             if s["people"]:
                 raise ValueError("Use a different case or add a batch")

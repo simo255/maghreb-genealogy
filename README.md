@@ -2,7 +2,14 @@
 
 Research Moroccan ancestry one generation at a time. Start with a surname, a family story, a document or a GEDCOM file. The local Python CLI searches your documents, tracks competing explanations and records the evidence for each parent–child relationship. You can also search two public archives or use a local language model.
 
-[Interactive demo](docs/demo.html) · [Morocco guide](docs/Morocco.md) · [27 research sources](docs/Sources.md) · [Repository audit and benchmarks](docs/Audit.md) · [Project status](PROGRESS.md)
+[Interactive demo](docs/demo.html) · [Morocco guide](docs/Morocco.md) · [33 research sources](docs/Sources.md) · [Repository audit and benchmarks](docs/Audit.md) · [Project status](PROGRESS.md)
+
+## Explore local PDF associations
+
+Run `python gen.py --case DIRECTORY network` after importing PDFs. Open
+`DIRECTORY/network/index.html` privately to inspect name variants, nearby
+associates, places and page citations. See the [network guide](docs/Network.md)
+for private alias rules, date ranges and source grouping.
 
 ## Try the synthetic case
 
