@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Maghreb · Private family atlas</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f3ea;color:#143c3b;font:15px/1.55 system-ui}
+header{background:#103f40;color:#fff;padding:26px 5vw;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
+small{letter-spacing:.16em;text-transform:uppercase;font-weight:700}h1,h2{font:normal 2.2rem Georgia;margin:.4rem 0}h2{font-size:1.55rem}
+main{max-width:1420px;margin:auto;padding:2rem 4vw;display:grid;grid-template-columns:1.35fr 1fr;gap:22px}
+section{min-width:0;background:#fffdf8;border:1px solid #d6dacf;padding:22px;border-radius:14px;overflow:auto}
+button,select,input{font:inherit;padding:8px 12px;border:1px solid #b6c9c1;border-radius:8px;color:inherit;background:white;max-width:100%}
+button{cursor:pointer;text-align:left}button:hover,button:focus{background:#e2eee6;border-color:#257869}
+li{list-style:none;position:relative;margin:12px 0}ul{padding-left:20px;border-left:1px solid #9ab7ae}li:before{content:"";position:absolute;top:20px;left:-20px;width:20px;border-top:1px solid #9ab7ae}
+.edge{font-size:.85rem;color:#96431d;border-style:dashed}.accepted{color:#146757;border-style:solid}.disputed{color:#a21c28}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 system-ui}article{padding:12px 0;border-bottom:1px solid #d5dcd2}
+#map{position:relative;margin:25px 14px 20px;aspect-ratio:1.45;background-color:#e8efe8;background-image:linear-gradient(#c8dbd3 1px,transparent 1px),linear-gradient(90deg,#c8dbd3 1px,transparent 1px);background-size:10% 10%}
+.pin{position:absolute;border:0;background:#135650;color:white;padding:3px 7px;font-size:12px;transform:translate(-50%,-50%);white-space:nowrap}.pin:hover,.pin:focus{background:#9c4222;z-index:4}
+#detail{max-height:600px}details{grid-column:1/-1}summary{cursor:pointer}
+@media(max-width:790px){main{display:block}section{margin:12px 0;padding:16px}}
+#mapbase{position:relative;margin:25px 14px 20px;isolation:isolate}#mapbase svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#map{margin:0}.pin{z-index:2}
+</style>
+<header><div><small>Maghreb / Synthetic demonstration</small><h1>Family research</h1></div><select id="focus" aria-label="Focus person"></select></header>
+<main>
+<section><small>01 / Lineage</small><h2 id="root"></h2><p>Choose a relationship to inspect its evidence. Dashed links interrupt verified descent.</p><div id="tree"></div></section>
+<section id="detail" aria-live="polite"></section>
+<section><small>02 / Historical geography</small><h2>Recorded places</h2>
+<label>Through year <input id="year" type="number" value="2100" min="1" max="9999"></label>
+<div id="mapbase"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1000" preserveAspectRatio="none"><path fill="none" stroke="#639594" stroke-width="4" d="M318.6,-43.1 307.4,-16.6 300.2,-3.2 306.5,-1.6 315.2,-7.6 326.1,-7.5 340.2,-12.1 351.6,-10.0 386.3,-7.7 406.0,-0.5 416.6,-0.6 450.6,-16.8 459.4,-17.9 482.5,-20.9 502.5,-19.8 507.1,-21.5 513.6,-27.9 514.1,-24.9 511.5,-19.4 550.8,4.5 560.4,16.8 567.9,9.2 578.3,8.6 574.1,10.1 567.2,15.2 558.8,27.1 561.6,36.3 573.1,40.3 574.2,43.5 573.4,47.3 577.4,57.4 583.0,66.6 595.9,81.2 603.9,81.8 619.2,91.2 637.5,97.4 644.9,96.1 653.8,92.6 655.6,84.9 659.3,84.1 661.8,86.6 663.9,86.5 667.0,76.4 676.9,62.6 682.9,57.6 706.5,49.8 732.6,49.4 749.8,37.1 756.5,30.0 763.3,28.2 817.2,24.4 842.1,26.0 856.9,29.2 874.1,24.4 885.1,24.2 909.8,25.7 921.2,28.5 932.9,25.2 940.4,19.4 954.7,16.9 969.4,18.0 981.2,25.5 988.8,22.3 1006.1,5.4 1020.2,-23.3 1035.9,-38.7M1434.3,39.0 1397.5,43.2 1325.7,48.0 1297.2,55.6 1279.1,64.3 1251.5,73.8 1231.2,83.8 1215.2,93.7 1204.8,109.9 1195.2,116.7 1181.1,118.1 1164.9,113.7 1157.4,113.8 1108.3,133.2 1091.2,142.1 1079.5,150.4 1066.4,163.6 1051.6,169.7 1032.6,181.7 1008.7,190.6 998.2,191.5 978.0,189.6 957.6,187.7 936.3,188.7 926.9,186.5 916.0,187.2 913.0,182.7 907.4,171.3 904.6,168.5 904.2,163.7 902.8,159.3 893.7,168.3 879.4,176.1 860.5,178.8 840.9,177.2 830.7,172.0 821.2,175.5 801.8,175.7 767.0,183.9 737.2,179.4 716.3,171.9 689.5,153.2 674.7,138.5 666.2,125.5 666.2,114.3 672.2,109.7 660.3,107.0 647.8,113.8 637.7,117.1 625.2,118.4 607.5,121.4 604.2,131.9 564.7,222.4 524.4,286.7 509.9,303.1 485.5,317.0 443.8,336.0 369.9,362.6 348.7,374.8 340.4,381.3 316.4,408.0 275.4,442.8 275.1,451.4 271.3,475.9 265.3,491.4 232.5,528.9 219.1,557.5 216.7,593.0 216.8,615.3 212.5,628.2 214.6,635.5 222.7,639.7 234.7,655.2 237.6,664.7 233.3,689.1 225.7,704.2 214.7,719.1 199.0,735.9 179.9,762.0 151.4,793.5 132.6,806.1 91.9,828.6 70.1,847.4 57.0,861.8 44.7,869.0 1.4,887.1 -46.9,899.1"/></svg><div id="map"></div></div><small>↑ North · 12° W to 2° E · 27° to 37° N</small><p>Approximate town centres. Dates use earliest bounds. Unknown dates remain visible. Modern coast © Natural Earth (public domain). No boundary claims.</p><div id="places"></div></section>
+<section><small>03 / Family timeline</small><h2>Events</h2><div id="time"></div></section>
+<details><summary>Research questions, searches and agent notes</summary><pre id="notes"></pre></details>
+</main>
+<script>
+const s={"region": "ma", "people": {"C": {"id": "C", "name": "\u0641\u0627\u0637\u0645\u0629 \u0628\u0646\u0627\u0646\u064a", "birth": "ABT 1934", "place": "Mogador", "aliases": ["Fatima Bennani"], "normalized": "\u0641\u0627\u0637\u0645\u0629 \u0628\u0646\u0627\u0646\u064a", "events": [{"kind": "birth", "date": "ABT 1934", "place": "Mogador"}]}, "F": {"id": "F", "name": "\u0645\u062d\u0645\u062f \u0628\u0646\u0627\u0646\u064a", "aliases": ["Mohamed Bennani"], "birth": "1900", "place": "F\u00e8s", "normalized": "\u0645\u062d\u0645\u062f \u0628\u0646\u0627\u0646\u064a", "events": [{"kind": "birth", "date": "1900", "place": "F\u00e8s"}]}, "M": {"id": "M", "name": "Zahra Exemple", "birth": "1905", "place": "T\u00e9touan", "normalized": "zahra exemple", "events": [{"kind": "birth", "date": "1905", "place": "T\u00e9touan"}]}, "G": {"id": "G", "name": "Idris Exemple", "birth": "1875", "place": "Fez", "normalized": "idris exemple", "events": [{"kind": "birth", "date": "1875", "place": "Fez"}]}}, "links": {"C>F": {"child": "C", "parent": "F", "role": "father", "kind": "unknown", "basis": "hypothesis", "evidence": [{"link": "C>F", "source": "Synthetic birth register A", "locator": "p. 7", "origin": "declaration-A", "kind": "register", "quote": "Fatima Bennani, fille de Mohamed Bennani", "inspected": true, "explicit": true, "identity": "matching household and dates", "informant": "midwife", "provenance": "synthetic first-hand entry", "position": "supports"}, {"link": "C>F", "source": "Synthetic inheritance B", "locator": "folio 18", "origin": "witness-B", "kind": "original", "quote": "\u0641\u0627\u0637\u0645\u0629 \u0628\u0646\u0627\u0646\u064a \u0628\u0646\u062a \u0645\u062d\u0645\u062f \u0628\u0646\u0627\u0646\u064a", "explicit": true, "inspected": true, "identity": "matching household and witnesses", "informant": "two neighbours", "provenance": "independent synthetic testimony", "position": "supports"}], "chains": 2, "flags": [], "status": "review", "revision": "c459a10134e601085ad00d49c61e5740a6b864af06bdfb4bdc264943e5ece6bc"}, "C>M": {"child": "C", "parent": "M", "role": "mother", "kind": "unknown", "basis": "family story", "evidence": [], "chains": 0, "flags": [], "status": "unverified", "revision": "a21287206cf90ea260d2e3ea4669074875ee3337b58e13fef8dcbb4cbb730449"}, "F>G": {"child": "F", "parent": "G", "role": "father", "kind": "unknown", "basis": "hypothesis", "evidence": [], "chains": 0, "flags": [], "status": "unverified", "revision": "d72602d70eb537a00903c13d3728c54008c93b343be195ddb98dcd022404af54"}}, "log": {"b14f620c8d0246eaac049a9ef52b31482514fade43129dc1053fc8c3d504e67f": {"person": "C", "provider": "local", "document": "demo", "query": ["fatema bennani", "fatema \u0628\u0646\u0627\u0646\u064a", "fatima bannani", "fatima benani", "fatima bennani", "fatima \u0628\u0646\u0627\u0646\u064a", "fatma bennani", "fatma bnany", "fatma \u0628\u0646\u0627\u0646\u064a", "\u0641\u0627\u062a\u064a\u0645\u0627 \u0628\u0627\u0646\u0646\u0627\u0646\u064a", "\u0641\u0627\u0637\u0645\u0629 bannani", "\u0641\u0627\u0637\u0645\u0629 benani", "\u0641\u0627\u0637\u0645\u0629 bennani", "\u0641\u0627\u0637\u0645\u0629 \u0628\u0646\u0627\u0646\u064a"], "code": "b14f620c8d0246eaac049a9ef52b31482514fade43129dc1053fc8c3d504e67f", "score": 6.0, "questions": ["Does a contemporaneous document name the father of \u0641\u0627\u0637\u0645\u0629 \u0628\u0646\u0627\u0646\u064a?", "Does a contemporaneous document name the mother of \u0641\u0627\u0637\u0645\u0629 \u0628\u0646\u0627\u0646\u064a?", "Test \u0645\u062d\u0645\u062f \u0628\u0646\u0627\u0646\u064a as father. Could a namesake or different parent fit better?", "Test Zahra Exemple as mother. Could a namesake or different parent fit better?"], "branches": ["C"], "generation": 0, "outcome": "leads", "hits": [{"line": 1, "quote": "Fatima Bennani, fille de Mohamed Bennani"}], "stamp": 1798382650.0888267}, "23e7b76979816ffc34af3740a63f326c67f3a5066f0716f0ccd3fdf592959e6c": {"person": "F", "provider": "local", "document": "demo", "query": ["m hamed bennani", "m hamed \u0628\u0646\u0627\u0646\u064a", "mhmd bnany", "mohamed bannani", "mohamed benani", "mohamed bennani", "mohamed \u0628\u0646\u0627\u0646\u064a", "mohammed bennani", "mohammed \u0628\u0646\u0627\u0646\u064a", "muhammad bennani", "muhammad \u0628\u0646\u0627\u0646\u064a", "\u0645\u062d\u0645\u062f bannani", "\u0645\u062d\u0645\u062f benani", "\u0645\u062d\u0645\u062f bennani", "\u0645\u062d\u0645\u062f \u0628\u0646\u0627\u0646\u064a", "\u0645\u0648\u0647\u0627\u0645\u0627\u062f \u0628\u0627\u0646\u0646\u0627\u0646\u064a"], "code": "23e7b76979816ffc34af3740a63f326c67f3a5066f0716f0ccd3fdf592959e6c", "score": 2.0, "questions": ["Does a contemporaneous document name the father of \u0645\u062d\u0645\u062f \u0628\u0646\u0627\u0646\u064a?", "Does a contemporaneous document name the mother of \u0645\u062d\u0645\u062f \u0628\u0646\u0627\u0646\u064a?", "Test Idris Exemple as father. Could a namesake or different parent fit better?"], "branches": ["F"], "generation": 1, "outcome": "leads", "hits": [{"line": 1, "quote": "Fatima Bennani, fille de Mohamed Bennani"}], "stamp": 1798382650.0888267}, "dd9e9be26811005491ec074b720a1dca281cace5b35fb51d11a205a1790370da": {"person": "M", "provider": "local", "document": "demo", "query": ["zahra exemple", "\u0632\u0627\u0647\u0631\u0627 \u0627\u0643\u0633\u0627\u0645\u0628\u0644\u0627"], "code": "dd9e9be26811005491ec074b720a1dca281cace5b35fb51d11a205a1790370da", "score": 1.0, "questions": ["Does a contemporaneous document name the father of Zahra Exemple?", "Does a contemporaneous document name the mother of Zahra Exemple?"], "branches": ["M"], "generation": 1, "outcome": "no hits", "hits": [], "stamp": 1798382650.093826}, "193b6f9a4adb79bba5a7d2e519dc8276f13ddcf89b2b5a63301f575ee60d25ca": {"person": "G", "provider": "local", "document": "demo", "query": ["idris exemple", "\u064a\u062f\u0631\u064a\u0633 \u0627\u0643\u0633\u0627\u0645\u0628\u0644\u0627"], "code": "193b6f9a4adb79bba5a7d2e519dc8276f13ddcf89b2b5a63301f575ee60d25ca", "score": 0.66667, "questions": ["Does a contemporaneous document name the father of Idris Exemple?", "Does a contemporaneous document name the mother of Idris Exemple?"], "branches": ["G"], "generation": 2, "outcome": "no hits", "hits": [], "stamp": 1798382650.093826}}, "questions": ["Which original identifies Fatima\u2019s mother?"], "reviews": [], "findings": [], "warnings": [], "root": "C", "pauses": {}, "history": [{"searches": 4, "tokens": 0, "cost": 0, "stop": "review leads, add evidence or expand scope", "paused": {}}], "issues": {}, "timeline": [{"kind": "birth", "date": "1875", "place": "Fez", "person": "G", "point": ["F\u00e8s", 34.03, -5], "year": 1875, "route": ["Local, court and consular records"]}, {"kind": "birth", "date": "1900", "place": "F\u00e8s", "person": "F", "point": ["F\u00e8s", 34.03, -5], "year": 1900, "route": ["Local, court and consular records"]}, {"kind": "birth", "date": "1905", "place": "T\u00e9touan", "person": "M", "point": ["T\u00e9touan", 35.57, -5.37], "year": 1905, "route": ["Local, court and consular records"]}, {"kind": "birth", "date": "ABT 1934", "place": "Mogador", "person": "C", "point": ["Essaouira", 31.51, -9.77], "year": 1932, "route": ["French protectorate route"]}]}, el=id=>document.getElementById(id), people=s.people, links=Object.entries(s.links);
+function make(parent,tag,text,click){
+ const node=document.createElement(tag);node.textContent=text;node.dir='auto';
+ if(click)node.onclick=click;parent.append(node);return node
+}
+function inspect(title,data){
+ const box=el('detail');box.replaceChildren();make(box,'small','Evidence inspector');make(box,'h2',title);
+ make(box,'pre',JSON.stringify(data,null,2));box.scrollTop=0
+}
+function draw(){
+ const k=el('focus').value;if(!people[k])return;
+ const box=el('tree');box.replaceChildren();el('root').textContent=people[k].name;
+ const visited=new Set();
+ function branch(id,parent,level){
+  make(parent,'button',people[id].name+' · '+id,()=>inspect(people[id].name,people[id]));
+  if(visited.has(id)||level>12)return;visited.add(id);
+  const list=make(parent,'ul','');
+  for(const [key,l] of links.filter(([key,l])=>l.child===id)){
+   const row=make(list,'li','');
+   make(row,'button',l.role+' · '+l.status+' · '+l.chains+' chains',()=>inspect(people[id].name+' → '+people[l.parent].name,{...l,reviews:s.reviews.filter(r=>r.link===key),challenges:s.findings.filter(x=>x.link===key)})).className='edge '+l.status;
+   make(row,'br','');branch(l.parent,row,level+1)
+  }
+ }
+ branch(k,box,0);inspect(people[k].name,people[k])
+}
+function events(){
+ const map=el('map'),timeline=el('time'),places=el('places'),towns=new Map();
+ map.replaceChildren();timeline.replaceChildren();places.replaceChildren();
+ for(const e of s.timeline){
+  if(e.year&&e.year>+el('year').value)continue;
+  const text=[e.date||'Undated',people[e.person].name,e.kind,e.place].join(' · ');
+  make(make(timeline,'article',''),'button',text,()=>inspect(text,e));
+  if(e.point){const [name,lat,lon]=e.point;if(!towns.has(name))towns.set(name,{lat,lon,items:[]});
+  towns.get(name).items.push([text,e.route])}
+ }
+ for(const [name,t] of towns){
+  const pin=make(map,'button',name,()=>places.textContent=t.items.map(x=>x.join(' — ')).join(' / '));pin.className='pin';
+  pin.style.top=(37-t.lat)*10+'%';pin.style.left=(t.lon+12)*100/14+'%'
+ }
+}
+for(const [id,p] of Object.entries(people))make(el('focus'),'option',p.name+' · '+id).value=id;
+el('focus').value=s.root;el('focus').onchange=draw;el('year').oninput=events;
+el('notes').textContent=JSON.stringify([s.questions,s.log,s.findings,s.warnings],null,2);draw();events()
+</script></html>

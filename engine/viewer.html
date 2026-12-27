@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Maghreb · Private family atlas</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f3ea;color:#143c3b;font:15px/1.55 system-ui}
+header{background:#103f40;color:#fff;padding:26px 5vw;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
+small{letter-spacing:.16em;text-transform:uppercase;font-weight:700}h1,h2{font:normal 2.2rem Georgia;margin:.4rem 0}h2{font-size:1.55rem}
+main{max-width:1420px;margin:auto;padding:2rem 4vw;display:grid;grid-template-columns:1.35fr 1fr;gap:22px}
+section{min-width:0;background:#fffdf8;border:1px solid #d6dacf;padding:22px;border-radius:14px;overflow:auto}
+button,select,input{font:inherit;padding:8px 12px;border:1px solid #b6c9c1;border-radius:8px;color:inherit;background:white;max-width:100%}
+button{cursor:pointer;text-align:left}button:hover,button:focus{background:#e2eee6;border-color:#257869}
+li{list-style:none;position:relative;margin:12px 0}ul{padding-left:20px;border-left:1px solid #9ab7ae}li:before{content:"";position:absolute;top:20px;left:-20px;width:20px;border-top:1px solid #9ab7ae}
+.edge{font-size:.85rem;color:#96431d;border-style:dashed}.accepted{color:#146757;border-style:solid}.disputed{color:#a21c28}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 system-ui}article{padding:12px 0;border-bottom:1px solid #d5dcd2}
+#map{position:relative;margin:25px 14px 20px;aspect-ratio:1.45;background-color:#e8efe8;background-image:linear-gradient(#c8dbd3 1px,transparent 1px),linear-gradient(90deg,#c8dbd3 1px,transparent 1px);background-size:10% 10%}
+.pin{position:absolute;border:0;background:#135650;color:white;padding:3px 7px;font-size:12px;transform:translate(-50%,-50%);white-space:nowrap}.pin:hover,.pin:focus{background:#9c4222;z-index:4}
+#detail{max-height:600px}details{grid-column:1/-1}summary{cursor:pointer}
+@media(max-width:790px){main{display:block}section{margin:12px 0;padding:16px}}
+#mapbase{position:relative;margin:25px 14px 20px;isolation:isolate}#mapbase svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#map{margin:0}.pin{z-index:2}
+</style>
+<header><div><small>Maghreb / Private atlas</small><h1>Family research</h1></div><select id="focus" aria-label="Focus person"></select></header>
+<main>
+<section><small>01 / Lineage</small><h2 id="root"></h2><p>Choose a relationship to inspect its evidence. Dashed links interrupt verified descent.</p><div id="tree"></div></section>
+<section id="detail" aria-live="polite"></section>
+<section><small>02 / Historical geography</small><h2>Recorded places</h2>
+<label>Through year <input id="year" type="number" value="2100" min="1" max="9999"></label>
+<div id="mapbase"><!--COAST--><div id="map"></div></div><small>↑ North · 12° W to 2° E · 27° to 37° N</small><p>Approximate town centres. Dates use earliest bounds. Unknown dates remain visible. Modern coast © Natural Earth (public domain). No boundary claims.</p><div id="places"></div></section>
+<section><small>03 / Family timeline</small><h2>Events</h2><div id="time"></div></section>
+<details><summary>Research questions, searches and agent notes</summary><pre id="notes"></pre></details>
+</main>
+<script>
+const s=/*CASE*/, el=id=>document.getElementById(id), people=s.people, links=Object.entries(s.links);
+function make(parent,tag,text,click){
+ const node=document.createElement(tag);node.textContent=text;node.dir='auto';
+ if(click)node.onclick=click;parent.append(node);return node
+}
+function inspect(title,data){
+ const box=el('detail');box.replaceChildren();make(box,'small','Evidence inspector');make(box,'h2',title);
+ make(box,'pre',JSON.stringify(data,null,2));box.scrollTop=0
+}
+function draw(){
+ const k=el('focus').value;if(!people[k])return;
+ const box=el('tree');box.replaceChildren();el('root').textContent=people[k].name;
+ const visited=new Set();
+ function branch(id,parent,level){
+  make(parent,'button',people[id].name+' · '+id,()=>inspect(people[id].name,people[id]));
+  if(visited.has(id)||level>12)return;visited.add(id);
+  const list=make(parent,'ul','');
+  for(const [key,l] of links.filter(([key,l])=>l.child===id)){
+   const row=make(list,'li','');
+   make(row,'button',l.role+' · '+l.status+' · '+l.chains+' chains',()=>inspect(people[id].name+' → '+people[l.parent].name,{...l,reviews:s.reviews.filter(r=>r.link===key),challenges:s.findings.filter(x=>x.link===key)})).className='edge '+l.status;
+   make(row,'br','');branch(l.parent,row,level+1)
+  }
+ }
+ branch(k,box,0);inspect(people[k].name,people[k])
+}
+function events(){
+ const map=el('map'),timeline=el('time'),places=el('places'),towns=new Map();
+ map.replaceChildren();timeline.replaceChildren();places.replaceChildren();
+ for(const e of s.timeline){
+  if(e.year&&e.year>+el('year').value)continue;
+  const text=[e.date||'Undated',people[e.person].name,e.kind,e.place].join(' · ');
+  make(make(timeline,'article',''),'button',text,()=>inspect(text,e));
+  if(e.point){const [name,lat,lon]=e.point;if(!towns.has(name))towns.set(name,{lat,lon,items:[]});
+  towns.get(name).items.push([text,e.route])}
+ }
+ for(const [name,t] of towns){
+  const pin=make(map,'button',name,()=>places.textContent=t.items.map(x=>x.join(' — ')).join(' / '));pin.className='pin';
+  pin.style.top=(37-t.lat)*10+'%';pin.style.left=(t.lon+12)*100/14+'%'
+ }
+}
+for(const [id,p] of Object.entries(people))make(el('focus'),'option',p.name+' · '+id).value=id;
+el('focus').value=s.root;el('focus').onchange=draw;el('year').oninput=events;
+el('notes').textContent=JSON.stringify([s.questions,s.log,s.findings,s.warnings],null,2);draw();events()
+</script></html>

@@ -1,0 +1,83 @@
+{
+  "people": [
+    {
+      "id": "C",
+      "name": "فاطمة بناني",
+      "birth": "ABT 1934",
+      "place": "Mogador",
+      "aliases": [
+        "Fatima Bennani"
+      ]
+    },
+    {
+      "id": "F",
+      "name": "محمد بناني",
+      "aliases": ["Mohamed Bennani"],
+      "birth": "1900",
+      "place": "Fès"
+    },
+    {
+      "id": "M",
+      "name": "Zahra Exemple",
+      "birth": "1905",
+      "place": "Tétouan"
+    },
+    {
+      "id": "G",
+      "name": "Idris Exemple",
+      "birth": "1875",
+      "place": "Fez"
+    }
+  ],
+  "links": [
+    {
+      "child": "C",
+      "parent": "F",
+      "role": "father"
+    },
+    {
+      "child": "C",
+      "parent": "M",
+      "role": "mother",
+      "basis": "family story"
+    },
+    {
+      "child": "F",
+      "parent": "G",
+      "role": "father"
+    }
+  ],
+  "evidence": [
+    {
+      "link": "C>F",
+      "source": "Synthetic birth register A",
+      "locator": "p. 7",
+      "origin": "declaration-A",
+      "kind": "register",
+      "quote": "Fatima Bennani, fille de Mohamed Bennani",
+      "inspected": true,
+      "explicit": true,
+      "identity": "matching household and dates",
+      "informant": "midwife",
+      "provenance": "synthetic first-hand entry",
+      "position": "supports"
+    },
+    {
+      "link": "C>F",
+      "source": "Synthetic inheritance B",
+      "locator": "folio 18",
+      "origin": "witness-B",
+      "kind": "original",
+      "quote": "فاطمة بناني بنت محمد بناني",
+      "explicit": true,
+      "inspected": true,
+      "identity": "matching household and witnesses",
+      "informant": "two neighbours",
+      "provenance": "independent synthetic testimony",
+      "position": "supports"
+    }
+  ],
+  "questions": [
+    "Which original identifies Fatima’s mother?"
+  ]
+}

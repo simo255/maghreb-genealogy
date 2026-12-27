@@ -1,0 +1,35 @@
+{
+  "default_zone":"French protectorate route",
+  "periods":[[1,1912,"Local, court and consular records"],[1912,1956,"{zone}"],[1956,9999,"Modern civil office, check transfer date"]],
+  "local_periods":{
+    "Sidi Ifni":[[1,1934,"Local and consular records"],[1934,1969,"{zone}"],[1969,9999,"Modern civil office, check transfer date"]],
+    "Tanger":[[1,1923,"Tangier court and consular records"],[1923,1956,"{zone}"],[1956,9999,"Modern civil office, check transfer date"]]
+  },
+  "sources":[
+    {"source":"Original civil register or eligible Watiqa request","route":"Modern civil"},
+    {"source":"PARES and Archivo General de la Administración","route":"Spanish"},
+    {"source":"Nantes, Protectorat français au Maroc","route":"French"},
+    {"source":"Consular files and local court records","route":"Tangier"},
+    {"source":"Adoul marriage, estate or property deed via lawful custodian"},
+    {"source":"Archives du Maroc and BNRM catalogues"},
+    {"source":"AIU, JDC, NLI ketubot","hebrew":true}
+  ],
+  "places": [
+    ["Casablanca",33.57,-7.59,"الدار البيضاء","Dar el Beida","Anfa","Casa"],
+    ["Fès",34.03,-5,"Fez","Fes","فاس","פס"],
+    ["Marrakech",31.63,-8,"Marrakesh","مراكش","Marruecos (ciudad)"],
+    ["Essaouira",31.51,-9.77,"Mogador","الصويرة","موكادور"],
+    ["Tanger",35.78,-5.81,"Tangier","Tánger","طنجة","טנג׳יר"],
+    ["Tétouan",35.57,-5.37,"Tetuán","Tetuan","تطوان"],
+    ["Al Hoceïma",35.25,-3.94,"Villa Sanjurjo","Alhucemas","الحسيمة"],
+    ["Larache",35.19,-6.15,"Larache","العرائش"],
+    ["Rabat",34.02,-6.84,"الرباط","Rbat"],
+    ["Meknès",33.89,-5.55,"مكناس","Mequinez","מקנס"],
+    ["Agadir",30.43,-9.6,"أكادير","ⴰⴳⴰⴷⵉⵔ"],
+    ["Oujda",34.68,-1.91,"وجدة","Uxda"],
+    ["Sidi Ifni",29.38,-10.17,"Ifni","سيدي إفني"]
+  ],
+  "zones":{"Tanger":"Tangier special regime and consular records, check exact year and wartime changes","Tétouan":"Spanish northern zone","Larache":"Spanish northern zone","Al Hoceïma":"Spanish northern zone","Sidi Ifni":"Ifni separate Spanish administration, check 1934–1969"},
+  "names":[["محمد","Mohamed","Mohammed","Muhammad","M'hamed"],["فاطمة","Fatima","Fatma","Fatéma"],["أحمد","Ahmed","Ahmad"],["يوسف","Youssef","Yusuf","Yusef","יוסף"],["داود","Daoud","David","דוד"],["بن","Ben","Bin","Ibn","ابن"],["بنت","Bint","Bent"],["بناني","Bennani","Benani","Bannani"],["الفاسي","El Fassi","Al Fasi","El-Fassi","Fassi"],["العلوي","Alaoui","El Alaoui","Alawi","El Alaui"],["الإدريسي","El Idrissi","Idrissi","Al Idrisi"],["علي","Ali","Aly"],["الحسن","Hassan","Hasan","الحسن","حسن"]],
+  "terms":{"ar":"رسم إراثة","ary":"ولد","zgh":"ⵓ","fr":"acte de naissance","es":"hijo de","en":"son of","he":"כתובה"}
+}
