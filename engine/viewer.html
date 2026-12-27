@@ -1312,10 +1312,10 @@ html[dir="rtl"] #year-range {
   position: relative;
   margin: 16px 0 12px;
   isolation: isolate;
-  border-radius: 12px;
-  border: 1px solid var(--line);
+  border-radius: 14px;
+  border: 1px solid var(--line-strong);
   overflow: hidden;
-  box-shadow: var(--shadow-sm);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), var(--shadow-sm);
 }
 
 #mapbase svg {
@@ -1330,28 +1330,36 @@ html[dir="rtl"] #year-range {
 #map {
   position: relative;
   margin: 0;
-  aspect-ratio: 1.45;
-  background-color: var(--map-bg);
+  aspect-ratio: 19 / 17;
+  max-height: 490px;
+  width: 100%;
+  background-color: #e4ede8;
   background-image:
-    linear-gradient(var(--map-grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--map-grid) 1px, transparent 1px);
-  background-size: 10% 10%;
+    radial-gradient(ellipse 90% 80% at 72% 45%, rgba(246, 240, 224, 0.72), transparent 68%),
+    radial-gradient(ellipse 70% 85% at 15% 65%, rgba(169, 206, 204, 0.42), transparent 72%),
+    linear-gradient(rgba(175, 202, 193, 0.35) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(175, 202, 193, 0.35) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 10% 10%, 10% 10%;
 }
 
 .pin {
   position: absolute;
   z-index: 2;
-  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1.5px solid rgba(255, 255, 255, 0.94);
   border-radius: 999px;
   background: var(--header);
   color: #fff;
-  padding: 3px 10px;
-  font-size: 0.75rem;
+  padding: 3px 9px;
+  font-size: 0.72rem;
   font-weight: 600;
   min-block-size: auto;
   transform: translate(-50%, -50%);
   white-space: nowrap;
-  box-shadow: 0 3px 8px rgba(14, 56, 57, 0.28);
+  box-shadow: 0 3px 10px rgba(14, 56, 57, 0.28);
+  transition: transform 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
 }
 
 .pin:hover, .pin:focus-visible, .pin.active {
@@ -1595,7 +1603,6 @@ summary {
       <input id="year-range" type="range" min="1750" max="2100" value="2100" aria-label="Filter places by year">
     </div>
     <div id="mapbase" dir="ltr"><!--COAST--><div id="map"></div></div>
-    <small id="lbl-north">↑ North · 12° W to 2° E · 27° to 37° N</small>
     <p id="lbl-p02">Approximate town centres. Dates use earliest bounds. Unknown dates remain visible. Modern coast © Natural Earth (public domain). No boundary claims.</p>
     <div id="places"></div>
   </section>
@@ -1629,7 +1636,6 @@ const I18N={
   fit:'Fit',reset:'Reset',
   s01:'01 / Lineage',p01:'Choose a relationship to inspect its evidence. Dashed links interrupt verified descent.',
   s02:'02 / Historical geography',h02:'Recorded places',yearLbl:'Through year',
-  north:'↑ North · 12° W to 2° E · 27° to 37° N',
   p02:'Approximate town centres. Dates use earliest bounds. Unknown dates remain visible. Modern coast © Natural Earth (public domain). No boundary claims.',
   s03:'03 / Family timeline',h03:'Events',
   inspector:'Evidence inspector',connections:'Family connections',aliases:'Aliases & spellings',
@@ -1661,7 +1667,6 @@ const I18N={
   fit:'Ajuster',reset:'Réinit.',
   s01:'01 / Lignée',p01:'Sélectionnez un lien pour examiner ses preuves. Les liens en pointillés interrompent la filiation vérifiée.',
   s02:'02 / Géographie historique',h02:'Lieux recensés',yearLbl:'Jusqu’à l’année',
-  north:'↑ Nord · 12° O à 2° E · 27° à 37° N',
   p02:'Centres-villes approximatifs. Les dates utilisent la borne la plus ancienne. Les dates inconnues restent visibles. Côtes © Natural Earth (domaine public). Sans valeur frontalière.',
   s03:'03 / Chronologie familiale',h03:'Événements',
   inspector:'Inspecteur de preuves',connections:'Liens familiaux',aliases:'Alias et variantes',
@@ -1693,7 +1698,6 @@ const I18N={
   fit:'ملاءمة',reset:'إعادة',
   s01:'01 / خط النسب',p01:'اختر رابطاً عائلياً لفحص أدلته. الروابط المتقطعة تعني أن النسب لم يُوثّق بالكامل بعد.',
   s02:'02 / الجغرافيا التاريخية',h02:'الأماكن المسجلة',yearLbl:'حتى سنة',
-  north:'↑ شمال · 12° غرباً إلى 2° شرقاً · 27° إلى 37° شمالاً',
   p02:'مراكز مدن تقريبية. تعتمد التواريخ على أقدم حد معروف، وتبقى التواريخ المجهولة ظاهرة. الساحل الحديث © Natural Earth (ملكية عامة) دون أي دلالة حدودية.',
   s03:'03 / التسلسل الزمني العائلي',h03:'الأحداث',
   inspector:'فاحص الأدلة',connections:'الروابط العائلية',aliases:'الأسماء البديلة والتهجئات',
@@ -1990,8 +1994,8 @@ function events(){
    }
   });
   pin.className='pin';
-  pin.style.top=(37-t.lat)*10+'%';
-  pin.style.left=(t.lon+12)*100/14+'%';
+  pin.style.top=(37-t.lat)*100/17+'%';
+  pin.style.left=(t.lon+18)*100/19+'%';
   pinNodes.push(pin);
  }
  if(towns.size>0){
@@ -2420,7 +2424,7 @@ function applyLang(lang){
  setTxt('zoom-fit',tr.fit);setTxt('zoom-reset',tr.reset);
  setTxt('lbl-s01',tr.s01);setTxt('lbl-p01',tr.p01);
  setTxt('lbl-s02',tr.s02);setTxt('lbl-h02',tr.h02);setTxt('lbl-year',tr.yearLbl);
- setTxt('lbl-north',tr.north);setTxt('lbl-p02',tr.p02);
+ setTxt('lbl-p02',tr.p02);
  setTxt('lbl-s03',tr.s03);setTxt('lbl-h03',tr.h03);
  const qCount=(s.questions||[]).length,fCount=(s.findings||[]).length,wCount=(s.warnings||[]).length;
  setTxt('notes-summary',tr.notes(qCount,fCount,wCount));
