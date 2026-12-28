@@ -1,6 +1,7 @@
 # Research framework progress
 
 - Added an offline PDF association graph with source grouping, Arabic name-chain hints, place routing, quoted page offsets and annotations. See [network analysis](docs/Network.md) for the scoring limits and test procedure.
+- Added generic research-quality upgrades: optional `reading_status` gating (`scan-verified`, `ocr`, `inventory`, `hypothesis`, `failed`) in `engine/case.py`, linear register/requisition chronological calibration (`engine/calibrate.py`, `gen.py calibrate`), bilingual gazette / land-registry / archival-split rules in `docs/agents.md` and `docs/Morocco.md`, and 4 Moroccan official/OCR/archive entries in `docs/Sources.md` (37 total).
 
 - Cloned all five shallow snapshots under ignored .audit. Reviewed licensing, instruction conflicts, architecture and key source paths. Selected Autoresearch's offline readers and checks, copied with MIT notice.
 - Design decision: one local SQLite writer, bounded read-only workers, no silent external disclosure or automatic acceptance. Separate explicit attestation from mechanically checked evidence.

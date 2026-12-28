@@ -6,7 +6,7 @@ import os
 import sys
 from pathlib import Path
 
-from engine import access, case, language, outputs, research
+from engine import access, calibrate, case, language, outputs, research
 
 
 def read(path):
@@ -44,6 +44,7 @@ def _template(kind):
                     "quote": "Exact verbatim quote",
                     "origin": "original-declaration-id",
                     "kind": "register",
+                    "reading_status": "scan-verified",
                     "position": "supports",
                 }
             ],
@@ -110,6 +111,13 @@ def parser():
     subs.add_parser("export").add_argument("--include-unverified", action="store_true")
     subs.add_parser("hijri").add_argument("ymd", nargs=3, type=int)
     subs.add_parser("gregorian").add_argument("ymd", nargs=3, type=int)
+    cal = subs.add_parser(
+        "calibrate",
+        help="Interpolate or extrapolate sequential register numbers/dates from dated anchors",
+    )
+    cal.add_argument("file", type=Path, help="JSON list of {date, number, note?} anchors")
+    cal.add_argument("--date", help="Estimate entry number for YYYY-MM-DD")
+    cal.add_argument("--number", type=float, help="Estimate date for entry number")
     nm = subs.add_parser("name")
     nm.add_argument("text")
     nm.add_argument("--region", default="ma")
@@ -145,6 +153,13 @@ def main(a):
         return {"civil_window": language.hijri(*a.ymd)}
     if cmd == "gregorian":
         return {"tabular_hijri": language.gregorian(*a.ymd)}
+    if cmd == "calibrate":
+        anchors = read(a.file)
+        if a.date:
+            return calibrate.estimate_number(anchors, a.date)
+        if a.number is not None:
+            return calibrate.estimate_date(anchors, a.number)
+        return calibrate.detect_jumps(anchors)
     if cmd == "name":
         return dict(
             original=a.text,

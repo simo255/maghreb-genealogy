@@ -13,6 +13,9 @@ from .treekit import check, model
 from .treekit.dates import parse_date
 
 
+READING_STATUSES = ("scan-verified", "ocr", "inventory", "hypothesis", "failed")
+
+
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -169,6 +172,13 @@ def ingest(s, batch):
         required(e, "link", "source", "locator", "quote", "origin", "kind", "position")
         if e["position"] not in ("supports", "opposes", "context"):
             raise ValueError("Invalid position")
+        if (
+            e.get("reading_status") is not None
+            and e["reading_status"] not in READING_STATUSES
+        ):
+            raise ValueError(
+                f"Invalid reading_status; expected one of {', '.join(READING_STATUSES)}"
+            )
         if "document" in e:
             doc = s["documents"][e["document"]]
             if e["quote"] not in doc["text"]:
@@ -295,6 +305,14 @@ def assess(s):
             for e in link["evidence"]
         ):
             flags.add("check names and kinship wording")
+        if any(
+            e["position"] == "supports"
+            and e.get("explicit") is True
+            and e.get("inspected") is True
+            and e.get("reading_status") not in (None, "scan-verified")
+            for e in link["evidence"]
+        ):
+            flags.add("reading not scan-verified")
         direct = [
             e
             for e in link["evidence"]
@@ -302,6 +320,7 @@ def assess(s):
             and e["kind"] in ("original", "certified", "register")
             and e.get("explicit") is True
             and e.get("inspected") is True
+            and e.get("reading_status") in (None, "scan-verified")
             and named_statement(e, s["people"][c], s["people"][p])
             and all(
                 norm(e[x]) not in ("", "unknown", "unverified", "n a", "none", "?")
